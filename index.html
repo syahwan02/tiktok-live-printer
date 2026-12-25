@@ -130,35 +130,10 @@
             background-color: #000000;
             padding: 0 !important;
         }
-        body.obs-mode {
-            width: 100vw;
-            height: 100vh;
-            min-height: 100vh;
-            overflow: hidden;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-        body.obs-mode main {
-            width: 100vw !important;
-            height: 100vh !important;
-            min-width: 0;
-            min-height: 0;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
         body.obs-mode .stage-container {
-            /* Selalu pertahankan kanvas vertikal 9:16 dan gunakan tinggi penuh sumber LIVE. */
-            width: min(100vw, 56.25vh) !important;
-            height: min(100vh, 177.7778vw) !important;
-            min-width: 0;
-            max-width: 100vw;
-            max-height: 100vh;
-            aspect-ratio: 9 / 16;
+            height: 100vh;
             border-radius: 0 !important;
             box-shadow: none !important;
-            flex: 0 0 auto;
         }
     </style>
 </head>
@@ -685,6 +660,15 @@
             const params = new URLSearchParams(window.location.search);
             if (params.get('mode') === 'obs') {
                 toggleObsMode(true);
+                // A TikTok LIVE Studio browser source is a separate page instance.
+                // Connect this instance to TikFinity too, otherwise gifts received
+                // by the control page will never trigger printing in the live preview.
+                if (params.get('autoconnect') !== '0') {
+                    setTimeout(() => {
+                        const wsInput = document.getElementById('inputWsUrl');
+                        if (wsInput && !ws) connectWebSocket();
+                    }, 900);
+                }
             }
         });
 
