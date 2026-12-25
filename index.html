@@ -1,0 +1,1293 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Live 2D Plotter Printer</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter, JetBrains Mono, Cinzel & Playfair Display (Klasik VIP) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #0b0d13;
+            color: #f3f4f6;
+            overflow-x: hidden;
+        }
+        .font-mono-tech {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #111827;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #374151;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4b5563;
+        }
+
+        /* Stage 9:16 Aspect Ratio */
+        .stage-container {
+            aspect-ratio: 9 / 16;
+            height: min(94vh, 900px);
+            max-width: 100%;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85), 0 0 0 1px rgba(255, 255, 255, 0.08);
+        }
+
+        /* Metallic Rails Styling */
+        .rail-vertical {
+            background: linear-gradient(90deg, #52525b 0%, #f4f4f5 30%, #a1a1aa 55%, #3f3f46 85%, #27272a 100%);
+            box-shadow: 3px 0 8px rgba(0,0,0,0.45), -1px 0 2px rgba(255,255,255,0.2) inset;
+        }
+        .rail-horizontal {
+            background: linear-gradient(180deg, #52525b 0%, #fafafa 28%, #a1a1aa 55%, #3f3f46 85%, #18181b 100%);
+            box-shadow: 0 6px 14px rgba(0,0,0,0.45);
+        }
+
+        /* Print Head 3D Feel */
+        .print-head-body {
+            background: linear-gradient(135deg, #27272a 0%, #09090b 60%, #18181b 100%);
+            box-shadow: 0 8px 18px rgba(0,0,0,0.65), 0 1px 0 rgba(255,255,255,0.25) inset;
+        }
+
+        /* Paper Roll Smooth Transition */
+        .paper-roll-transition {
+            transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        /* Subtle Paper Texture */
+        .paper-texture {
+            background-color: #f4ebd4;
+            background-image:
+                radial-gradient(rgba(139, 108, 66, 0.06) 1px, transparent 0),
+                linear-gradient(180deg, rgba(255,255,255,0.35) 0%, rgba(212,193,155,0.18) 100%);
+            background-size: 16px 16px, 100% 100%;
+        }
+
+        /* VIP Classic Vintage Museum Frame Styling */
+        .font-classic-display {
+            font-family: 'Cinzel', Georgia, serif;
+        }
+        .font-classic-serif {
+            font-family: 'Playfair Display', Georgia, serif;
+        }
+        .vip-classic-outer {
+            background: linear-gradient(145deg, #3b2212 0%, #5c341a 22%, #241309 55%, #4f2c15 80%, #1c0f07 100%);
+            box-shadow: 0 12px 26px rgba(0, 0, 0, 0.55), 0 0 0 2px #d4af37 inset, 0 0 18px rgba(212, 175, 55, 0.35);
+            border: 2px solid #9e7322;
+        }
+        .vip-classic-gold-trim {
+            background: linear-gradient(135deg, #f3d67a 0%, #b88a2e 30%, #fae39c 55%, #8a611c 85%, #d4af37 100%);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.45) inset;
+        }
+        .vip-parchment {
+            background-color: #f4e6c8;
+            background-image:
+                radial-gradient(ellipse at center, rgba(255, 250, 235, 0.65) 35%, rgba(168, 128, 72, 0.32) 100%),
+                repeating-linear-gradient(45deg, rgba(139, 98, 48, 0.03) 0px, rgba(139, 98, 48, 0.03) 2px, transparent 2px, transparent 6px);
+            box-shadow: inset 0 0 22px rgba(74, 42, 14, 0.38);
+        }
+        .vip-portrait-ring {
+            background: conic-gradient(from 0deg, #8c621c, #f6e08e, #b07f24, #fae8a4, #704910, #d4af37, #8c621c);
+            box-shadow: 0 8px 20px rgba(45, 24, 8, 0.45), 0 0 14px rgba(212, 175, 55, 0.4);
+        }
+        .vip-ribbon {
+            background: linear-gradient(90deg, #3b1e0f 0%, #633419 18%, #7a4221 50%, #633419 82%, #3b1e0f 100%);
+            border-top: 1.5px solid #e3c160;
+            border-bottom: 1.5px solid #e3c160;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.35);
+        }
+        .vip-thanks-badge {
+            background: linear-gradient(90deg, rgba(248,238,214,0.95) 0%, rgba(241,223,175,0.98) 50%, rgba(248,238,214,0.95) 100%);
+            border: 1.5px solid #a67c2e;
+            box-shadow: 0 2px 8px rgba(92,64,20,0.22), inset 0 1px 0 rgba(255,255,255,0.7);
+        }
+
+        /* Toast Animation */
+        @keyframes popIn {
+            0% { transform: translateY(-10px) scale(0.95); opacity: 0; }
+            100% { transform: translateY(0) scale(1); opacity: 1; }
+        }
+        .toast-pop {
+            animation: popIn 0.26s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        /* OBS Mode Full Clean Stage */
+        body.obs-mode {
+            background-color: #000000;
+            padding: 0 !important;
+        }
+        body.obs-mode .stage-container {
+            height: 100vh;
+            border-radius: 0 !important;
+            box-shadow: none !important;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row items-center justify-center p-2 sm:p-4 lg:p-6 gap-4 lg:gap-6">
+
+    <!-- Floating Button to Exit OBS Mode -->
+    <button id="exitObsBtn" onclick="toggleObsMode(false)" 
+        class="hidden fixed top-4 right-4 z-50 bg-gray-900/85 hover:bg-gray-800 text-white text-xs font-semibold px-3.5 py-2 rounded-full border border-white/20 backdrop-blur-md shadow-lg items-center gap-2 transition">
+        <i data-lucide="settings-2" class="w-4 h-4"></i>
+        Tampilkan Panel Kontrol
+    </button>
+
+    <!-- ========================================== -->
+    <!-- LEFT / CENTER: 9:16 LIVE STAGE CANVAS      -->
+    <!-- ========================================== -->
+    <main class="flex items-center justify-center w-full lg:w-auto shrink-0">
+        <div id="liveStage" class="stage-container relative w-full rounded-[2rem] overflow-hidden flex flex-col bg-[#0d0a09] select-none">
+
+            <!-- Top Status Pill Overlay -->
+            <div id="stageTopBadge" class="absolute top-3 left-3 right-3 z-40 flex items-center justify-between pointer-events-none">
+                <div class="flex items-center gap-2 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 max-w-[70%]">
+                    <span id="stageStatusDot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
+                    <span id="stageStatusText" class="text-[11px] font-semibold tracking-wide text-white/95 uppercase truncate">SIAP CETAK</span>
+                </div>
+                <div class="flex items-center gap-1.5 bg-black/60 backdrop-blur-md px-3 py-1.5 rounded-full border border-white/10 shrink-0">
+                    <span class="text-[10px] text-amber-300 font-bold uppercase tracking-wider">Antrean</span>
+                    <span id="stageQueueCount" class="text-xs font-extrabold text-white font-mono-tech">0</span>
+                </div>
+            </div>
+
+            <!-- Toast Notification Overlay -->
+            <div id="stageToastContainer" class="absolute top-14 left-3 right-3 z-40 flex flex-col items-center gap-1.5 pointer-events-none"></div>
+
+            <!-- ========================================== -->
+            <!-- TOP 60%: 2D PLOTTER PRINTER MACHINE        -->
+            <!-- ========================================== -->
+            <section class="relative w-full h-[60%] paper-texture flex flex-col overflow-hidden z-20 border-b-[6px] border-[#2c1d13] shadow-[0_14px_30px_rgba(0,0,0,0.75)]">
+
+                <!-- Top Printer Housing Bar -->
+                <div class="relative w-full h-9 bg-gradient-to-b from-[#2b1e16] via-[#4a3526] to-[#2e1f16] border-b border-black/50 flex items-center justify-center z-30 shadow-md">
+                    <span id="stageWatermarkTop" class="text-[10px] font-extrabold tracking-[0.22em] text-amber-200/90 uppercase">PASYA LIVE PRINTER</span>
+                </div>
+
+                <!-- Printer Bed Work Area -->
+                <div id="plotterWorkspace" class="relative flex-1 w-full overflow-hidden flex justify-center">
+                    
+                    <!-- Left & Right Metallic Vertical Rails (Y-axis guides) -->
+                    <div class="absolute top-0 bottom-0 left-2 sm:left-3 w-3.5 rail-vertical z-20 rounded-b-sm">
+                        <div class="w-1.5 h-1.5 rounded-full bg-zinc-800 mx-auto mt-3 shadow-inner"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-zinc-800 mx-auto mt-auto mb-3 shadow-inner"></div>
+                    </div>
+                    <div class="absolute top-0 bottom-0 right-2 sm:right-3 w-3.5 rail-vertical z-20 rounded-b-sm">
+                        <div class="w-1.5 h-1.5 rounded-full bg-zinc-800 mx-auto mt-3 shadow-inner"></div>
+                        <div class="w-1.5 h-1.5 rounded-full bg-zinc-800 mx-auto mt-auto mb-3 shadow-inner"></div>
+                    </div>
+
+                    <!-- Rolling Paper Container -->
+                    <div class="relative w-[84%] h-full overflow-hidden z-10 shadow-[0_0_24px_rgba(0,0,0,0.22)]">
+                        <!-- Scrolling Paper Track -->
+                        <div id="paperTrack" class="w-full paper-roll-transition flex flex-col">
+                            <!-- Paper sheets are dynamically appended here -->
+                        </div>
+                    </div>
+
+                    <!-- Horizontal Moving Gantry Rail (Y-Axis) -->
+                    <div id="gantryY" class="absolute left-1 right-1 h-4 flex items-center z-30 pointer-events-none" style="top: 8%; will-change: top;">
+                        <!-- Left Carriage Clamp -->
+                        <div class="w-5 h-7 bg-zinc-800 rounded-md border border-zinc-600 shadow-md shrink-0 flex items-center justify-center">
+                            <div class="w-2 h-2 rounded-full bg-zinc-400"></div>
+                        </div>
+                        <!-- Metallic Rod -->
+                        <div class="flex-1 h-3 rail-horizontal relative flex items-center">
+                            <!-- Print Head Carriage (X-Axis) -->
+                            <div id="printHeadX" class="absolute -translate-x-1/2 w-12 h-11 print-head-body rounded-lg border border-zinc-500/80 flex flex-col items-center justify-between py-1 z-40" style="left: 50%; will-change: left;">
+                                <div class="w-7 h-1.5 rounded-full bg-zinc-700 flex items-center justify-center">
+                                    <div id="headLed" class="w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></div>
+                                </div>
+                                <!-- Metallic Nozzle Tip -->
+                                <div class="w-8 h-3 bg-gradient-to-r from-zinc-400 via-zinc-100 to-zinc-500 rounded-sm shadow-inner border border-zinc-600"></div>
+                                <!-- Downward Ink Laser Indicator -->
+                                <div id="laserBeam" class="hidden absolute -bottom-2.5 w-2 h-3 bg-cyan-400 blur-[1px] rounded-full shadow-[0_0_12px_#22d3ee]"></div>
+                            </div>
+                        </div>
+                        <!-- Right Carriage Clamp -->
+                        <div class="w-5 h-7 bg-zinc-800 rounded-md border border-zinc-600 shadow-md shrink-0 flex items-center justify-center">
+                            <div class="w-2 h-2 rounded-full bg-zinc-400"></div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Bottom Paper Dispenser Lip -->
+                <div class="relative w-full h-7 bg-gradient-to-b from-[#cbb898] to-[#9a8666] z-20 flex items-center justify-center border-t border-black/15">
+                    <div class="w-[84%] h-2.5 bg-black/35 rounded-full shadow-inner flex items-center justify-center">
+                        <span class="text-[8px] font-bold tracking-widest text-amber-100/75 uppercase">TIKTOK LIVE • PLOTTER V2</span>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ========================================== -->
+            <!-- BOTTOM 40%: COZY CAMPFIRE & OVERLAY SPACE  -->
+            <!-- ========================================== -->
+            <section id="campfireSection" class="relative w-full h-[40%] bg-gradient-to-b from-[#0f0b09] via-[#1a0d07] to-[#050302] overflow-hidden z-10">
+                <!-- Campfire Canvas Animation -->
+                <canvas id="fireCanvas" class="w-full h-full block"></canvas>
+
+                <!-- Warm Ambient Glow -->
+                <div id="fireGlow" class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-orange-600/35 via-amber-500/10 to-transparent"></div>
+
+                <!-- Overlay Gift Legend (Bottom Right) -->
+                <div class="absolute right-3 bottom-4 z-20 flex flex-col gap-1.5 pointer-events-none">
+                    <div class="flex items-center gap-2 bg-black/55 backdrop-blur-sm border border-white/10 rounded-full pl-1.5 pr-2.5 py-1">
+                        <span class="text-sm">🌹</span>
+                        <div class="leading-tight">
+                            <div class="text-[9px] text-amber-300 font-bold">1 Koin</div>
+                            <div class="text-[10px] text-white font-semibold">Normal</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 bg-black/55 backdrop-blur-sm border border-white/10 rounded-full pl-1.5 pr-2.5 py-1">
+                        <span class="text-sm">🍩</span>
+                        <div class="leading-tight">
+                            <div class="text-[9px] text-pink-300 font-bold">30 Koin</div>
+                            <div class="text-[10px] text-white font-semibold">Big</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 bg-black/55 backdrop-blur-sm border border-amber-400/45 rounded-full pl-1.5 pr-2.5 py-1">
+                        <span class="text-sm">🦁</span>
+                        <div class="leading-tight">
+                            <div class="text-[9px] text-yellow-300 font-bold">VIP</div>
+                            <div class="text-[10px] text-white font-semibold">Legendary</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Clean Space Hint for TikTok Comments -->
+                <div class="absolute left-3 bottom-4 z-20 max-w-[60%] pointer-events-none">
+                    <div class="bg-black/45 backdrop-blur-sm border border-white/10 rounded-xl px-2.5 py-1.5 text-[10px] text-white/80 leading-snug">
+                        <span class="text-amber-400 font-semibold">Area Overlay Komentar</span><br>
+                        Kirim 🌹 untuk cetak foto profilmu otomatis!
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- ========================================== -->
+    <!-- RIGHT: INTERACTIVE CONTROL PANEL           -->
+    <!-- ========================================== -->
+    <aside id="controlPanel" class="w-full lg:w-[430px] xl:w-[460px] h-auto lg:h-[min(94vh,900px)] bg-[#111520] border border-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+        
+        <!-- Panel Header -->
+        <div class="p-4 border-b border-gray-800 flex items-center justify-between bg-[#151a27]">
+            <div>
+                <h1 class="text-base font-bold text-white flex items-center gap-2">
+                    <i data-lucide="printer" class="w-5 h-5 text-amber-400"></i>
+                    Live Plotter Studio
+                </h1>
+                <p class="text-[11px] text-gray-400 mt-0.5">Kontrol Simulasi & Integrasi TikTok Live</p>
+            </div>
+            <button onclick="toggleObsMode(true)" class="bg-amber-500 hover:bg-amber-400 text-gray-950 font-bold text-xs px-3 py-2 rounded-xl flex items-center gap-1.5 transition shadow-lg shadow-amber-500/20">
+                <i data-lucide="eye-off" class="w-3.5 h-3.5"></i>
+                OBS Mode
+            </button>
+        </div>
+
+        <!-- Tabs Navigation -->
+        <div class="grid grid-cols-3 border-b border-gray-800 bg-[#0d111a] text-xs font-semibold">
+            <button onclick="switchTab('sim')" id="tabBtn-sim" class="tab-btn py-3 border-b-2 border-amber-400 text-amber-400 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Simulasi
+            </button>
+            <button onclick="switchTab('queue')" id="tabBtn-queue" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="list-ordered" class="w-3.5 h-3.5"></i> Antrean
+                <span id="tabQueueBadge" class="bg-gray-800 text-gray-300 text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+            </button>
+            <button onclick="switchTab('tiktok')" id="tabBtn-tiktok" class="tab-btn py-3 border-b-2 border-transparent text-gray-400 hover:text-gray-200 flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="plug-zap" class="w-3.5 h-3.5"></i> TikTok Live
+            </button>
+        </div>
+
+        <!-- Tab Contents Container -->
+        <div class="flex-1 overflow-y-auto p-4 space-y-5">
+
+            <!-- TAB 1: SIMULASI & KONTROL -->
+            <div id="tab-sim" class="space-y-4">
+                
+                <!-- Quick Username Input -->
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-gray-300">Username / Nama Penonton</label>
+                    <input id="inputUsername" type="text" placeholder="Contoh: ~Elvy🌹 atau Budi_Gaming" value="✨ Shana_ID"
+                        class="w-full bg-[#0b0e16] border border-gray-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-sm text-white outline-none transition">
+                </div>
+
+                <!-- Avatar Picker / URL -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label class="text-xs font-semibold text-gray-300">Foto Profil (Opsional)</label>
+                        <label class="text-[11px] font-semibold text-amber-400 hover:text-amber-300 cursor-pointer flex items-center gap-1">
+                            <i data-lucide="upload" class="w-3 h-3"></i> Upload Foto
+                            <input id="inputAvatarFile" type="file" accept="image/*" class="hidden" onchange="handleAvatarUpload(event)">
+                        </label>
+                    </div>
+                    <input id="inputAvatarUrl" type="url" placeholder="https://... (kosongkan untuk preset/inisial)" 
+                        class="w-full bg-[#0b0e16] border border-gray-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-gray-300 outline-none transition">
+                    
+                    <!-- Preset Avatars -->
+                    <div id="presetAvatars" class="grid grid-cols-5 gap-2 pt-1"></div>
+                </div>
+
+                <!-- Action Print Buttons -->
+                <div class="space-y-2 pt-1">
+                    <label class="text-xs font-semibold text-gray-300">Aksi Cetak Cepat</label>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <button type="button" onclick="enqueueManual('normal')" class="bg-emerald-600 hover:bg-emerald-500 active:scale-[0.98] text-white font-semibold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow-md">
+                            <span>🌹</span> Cetak Normal
+                        </button>
+                        <button type="button" onclick="enqueueManual('big')" class="bg-pink-600 hover:bg-pink-500 active:scale-[0.98] text-white font-semibold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow-md">
+                            <span>🍩</span> Cetak Big
+                        </button>
+                    </div>
+                    <button type="button" onclick="enqueueManual('vip')" class="w-full bg-gradient-to-r from-amber-500 via-yellow-400 to-amber-600 hover:brightness-110 active:scale-[0.98] text-gray-950 font-extrabold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition shadow-lg">
+                        <span>🦁</span> Cetak VIP (Legendary)
+                    </button>
+                </div>
+
+                <!-- Auto Demo & Queue Reset -->
+                <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-gray-800">
+                    <button type="button" id="btnAutoDemo" onclick="toggleAutoDemo()" class="bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-indigo-300 font-semibold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="play-circle" class="w-4 h-4"></i> Auto-Demo Ramai
+                    </button>
+                    <button type="button" onclick="resetAllQueue()" class="bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/35 text-rose-300 font-semibold text-xs py-2.5 px-3 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4"></i> Reset Antrean
+                    </button>
+                </div>
+
+                <!-- Display Settings -->
+                <div class="pt-3 border-t border-gray-800 space-y-3">
+                    <h3 class="text-xs font-bold text-gray-300 uppercase tracking-wider flex items-center gap-1.5">
+                        <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-amber-400"></i>
+                        Pengaturan Tampilan
+                    </h3>
+
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="flex items-center justify-between bg-[#0b0e16] border border-gray-800 rounded-xl px-3 py-2 cursor-pointer">
+                            <span class="text-xs text-gray-300">Api Unggun</span>
+                            <input id="toggleCampfire" type="checkbox" checked onchange="toggleCampfireDisplay(this.checked)" class="accent-amber-400 w-4 h-4">
+                        </label>
+                        <label class="flex items-center justify-between bg-[#0b0e16] border border-gray-800 rounded-xl px-3 py-2 cursor-pointer">
+                            <span class="text-xs text-gray-300">Suara Mekanis</span>
+                            <input id="toggleSound" type="checkbox" checked class="accent-amber-400 w-4 h-4">
+                        </label>
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <label class="text-xs text-gray-400">Teks Watermark / Branding</label>
+                        <input id="inputWatermark" type="text" value="PASYA LIVE PRINTER" oninput="updateWatermark(this.value)"
+                            class="w-full bg-[#0b0e16] border border-gray-700 focus:border-amber-400 rounded-xl px-3 py-2 text-xs text-white outline-none transition">
+                    </div>
+
+                    <div class="space-y-1.5">
+                        <div class="flex justify-between text-xs text-gray-400">
+                            <span>Kecepatan Print</span>
+                            <span id="speedLabel" class="text-amber-400 font-mono-tech">1.00x</span>
+                        </div>
+                        <input id="inputSpeed" type="range" min="0.5" max="2.5" step="0.25" value="1" oninput="updateSpeedLabel(this.value)" class="w-full accent-amber-400">
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: ANTREAN CETAK -->
+            <div id="tab-queue" class="hidden space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-semibold text-gray-300">Daftar Antrean Real-Time</span>
+                    <button type="button" onclick="clearPendingQueue()" class="text-[11px] font-semibold text-rose-400 hover:text-rose-300 flex items-center gap-1">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Bersihkan Antrean
+                    </button>
+                </div>
+
+                <div id="queueList" class="space-y-2">
+                    <div class="text-center py-8 text-xs text-gray-500 border border-dashed border-gray-800 rounded-xl">
+                        Belum ada antrean cetak. Tambahkan dari tab Simulasi atau hubungkan TikTok Live.
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 3: INTEGRASI TIKTOK LIVE -->
+            <div id="tab-tiktok" class="hidden space-y-4">
+                
+                <!-- Connection Status Card -->
+                <div class="bg-[#0b0e16] border border-gray-800 rounded-xl p-3.5 flex items-center justify-between">
+                    <div class="flex items-center gap-2.5">
+                        <span id="wsDot" class="w-3 h-3 rounded-full bg-gray-500"></span>
+                        <div>
+                            <div id="wsStatusText" class="text-xs font-bold text-gray-300">Mode Simulasi (Disconnected)</div>
+                            <div class="text-[10px] text-gray-500">Menunggu koneksi WebSocket server</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="space-y-1.5">
+                    <label class="text-xs font-semibold text-gray-300">URL WebSocket (TikFinity / Node.js)</label>
+                    <input id="inputWsUrl" type="text" value="ws://localhost:21213"
+                        class="w-full bg-[#0b0e16] border border-gray-700 focus:border-amber-400 rounded-xl px-3.5 py-2.5 text-xs font-mono-tech text-amber-300 outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-2.5">
+                    <button type="button" id="btnWsConnect" onclick="connectWebSocket()" class="bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition">
+                        <i data-lucide="plug" class="w-3.5 h-3.5"></i> Connect
+                    </button>
+                    <button type="button" id="btnWsDisconnect" onclick="disconnectWebSocket()" disabled class="bg-gray-800 text-gray-500 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-not-allowed">
+                        <i data-lucide="unplug" class="w-3.5 h-3.5"></i> Disconnect
+                    </button>
+                </div>
+
+                <!-- Gift Mapping Config -->
+                <div class="pt-3 border-t border-gray-800 space-y-2.5">
+                    <h4 class="text-xs font-bold text-gray-300 flex items-center gap-1.5">
+                        <i data-lucide="gift" class="w-3.5 h-3.5 text-pink-400"></i>
+                        Mapping Trigger Gift (Pisahkan Koma)
+                    </h4>
+                    <div class="space-y-2">
+                        <div>
+                            <label class="text-[11px] text-emerald-400 font-semibold">Print Normal (Grid 2x2)</label>
+                            <input id="mapNormal" type="text" value="Rose, Mawar, TikTok, GG, Ice Cream Cone"
+                                class="w-full mt-1 bg-[#0b0e16] border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-200 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[11px] text-pink-400 font-semibold">Print Big (Tengah Besar)</label>
+                            <input id="mapBig" type="text" value="Finger Heart, Doughnut, Hand Hearts, Cap, Perfumes"
+                                class="w-full mt-1 bg-[#0b0e16] border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-200 outline-none">
+                        </div>
+                        <div>
+                            <label class="text-[11px] text-amber-400 font-semibold">Print VIP (Legendary)</label>
+                            <input id="mapVip" type="text" value="Lion, Universe, TikTok Universe, Galaxy, Whale"
+                                class="w-full mt-1 bg-[#0b0e16] border border-gray-700 rounded-lg px-3 py-1.5 text-xs text-gray-200 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-blue-950/30 border border-blue-800/40 rounded-xl p-3 text-[11px] text-blue-200/80 leading-relaxed">
+                    <strong>Tips OBS / TikTok Live Studio:</strong><br>
+                    Klik tombol <strong>OBS Mode</strong> di kanan atas agar tampilan murni 9:16 tanpa panel kontrol. Gunakan Browser Source dengan ukuran <span class="font-mono-tech text-blue-300">540x960</span> atau <span class="font-mono-tech text-blue-300">1080x1920</span>.
+                </div>
+            </div>
+
+        </div>
+    </aside>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC & STABLE PLOTTER ENGINE   -->
+    <!-- ========================================== -->
+    <script>
+        // Safe Icon Initialization
+        if (window.lucide) {
+            lucide.createIcons();
+        }
+
+        // Safe Avatar SVG Generator (100% offline fallback so images never break printing)
+        function makeInitialAvatar(name = 'U', bg = '#3b2212', fg = '#f5d97e') {
+            const clean = String(name || 'U').replace(/[^a-zA-Z0-9\s]/g, '').trim();
+            const initials = (clean ? clean.split(/\s+/).map(w => w[0]).join('').slice(0, 2) : 'VIP').toUpperCase();
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240"><rect width="240" height="240" fill="${bg}"/><text x="50%" y="54%" dominant-baseline="middle" text-anchor="middle" fill="${fg}" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="88">${initials}</text></svg>`;
+            return 'data:image/svg+xml;charset=UTF-8,' + encodeURIComponent(svg);
+        }
+
+        const PRESET_AVATARS = [
+            makeInitialAvatar('SN', '#0e7490', '#e0f2fe'),
+            makeInitialAvatar('EL', '#be185d', '#fce7f3'),
+            makeInitialAvatar('AZ', '#4338ca', '#e0e7ff'),
+            makeInitialAvatar('AL', '#0f766e', '#ccfbf1'),
+            makeInitialAvatar('VIP', '#3b2212', '#f5d97e')
+        ];
+
+        const DEMO_USERS = [
+            { name: "✨ Shana_ID", avatar: PRESET_AVATARS[0], size: "normal" },
+            { name: "~Elvy 🌹", avatar: PRESET_AVATARS[1], size: "normal" },
+            { name: "Azira Hhm ❤️", avatar: PRESET_AVATARS[2], size: "normal" },
+            { name: "Alessandro ✨", avatar: PRESET_AVATARS[3], size: "normal" },
+            { name: "Pasya_Official", avatar: makeInitialAvatar('PO', '#9d174d', '#fbcfe8'), size: "big" },
+            { name: "Sultan_Malam 🦁", avatar: PRESET_AVATARS[4], size: "vip" }
+        ];
+
+        // Global State
+        let selectedPresetAvatar = PRESET_AVATARS[0];
+        let printQueue = [];
+        let isPrinting = false;
+        let currentSlotsFilled = 0;
+        let currentPageMode = 'grid';
+        let activePageEl = null;
+        let ws = null;
+        let printSpeed = 1.0;
+        let autoDemoTimer = null;
+        let autoDemoIdx = 0;
+
+        // Safe Web Audio Synthesizer
+        let audioCtx = null;
+        let motorOsc = null;
+        let motorGain = null;
+
+        function ensureAudioResumed() {
+            try {
+                if (!audioCtx) {
+                    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContextClass) {
+                        audioCtx = new AudioContextClass();
+                    }
+                }
+                if (audioCtx && audioCtx.state === 'suspended') {
+                    audioCtx.resume().catch(() => {});
+                }
+            } catch (e) {
+                // Ignore audio errors on restricted environments
+            }
+        }
+
+        function playMotorSound(active) {
+            try {
+                const soundToggle = document.getElementById('toggleSound');
+                if (!soundToggle || !soundToggle.checked || !active) {
+                    if (motorGain && audioCtx) {
+                        motorGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.04);
+                    }
+                    return;
+                }
+                ensureAudioResumed();
+                if (!audioCtx) return;
+
+                if (!motorOsc) {
+                    motorOsc = audioCtx.createOscillator();
+                    motorGain = audioCtx.createGain();
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 320;
+                    filter.Q.value = 2.5;
+
+                    motorOsc.type = 'sawtooth';
+                    motorOsc.frequency.value = 95;
+                    motorGain.gain.value = 0;
+
+                    motorOsc.connect(filter);
+                    filter.connect(motorGain);
+                    motorGain.connect(audioCtx.destination);
+                    motorOsc.start();
+                }
+                motorOsc.frequency.setTargetAtTime(85 + Math.random() * 55, audioCtx.currentTime, 0.05);
+                motorGain.gain.setTargetAtTime(0.022, audioCtx.currentTime, 0.03);
+            } catch (e) {
+                // Never break printing if audio fails
+            }
+        }
+
+        // Automatically unlock audio on first user click
+        document.addEventListener('pointerdown', ensureAudioResumed, { once: true });
+
+        // Escape HTML to avoid XSS or broken markup from usernames
+        function escapeHtml(str) {
+            return String(str || '').replace(/[&<>"']/g, (m) => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[m]));
+        }
+
+        // Render Preset Avatars
+        function initPresets() {
+            const container = document.getElementById('presetAvatars');
+            if (!container) return;
+            container.innerHTML = '';
+            PRESET_AVATARS.forEach((url, idx) => {
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `aspect-square rounded-full overflow-hidden border-2 transition ${idx === 0 ? 'border-amber-400 scale-105' : 'border-gray-700 hover:border-gray-500'}`;
+                btn.innerHTML = `<img src="${url}" alt="Avatar ${idx + 1}" class="w-full h-full object-cover">`;
+                btn.onclick = () => {
+                    selectedPresetAvatar = url;
+                    document.getElementById('inputAvatarUrl').value = '';
+                    Array.from(container.children).forEach(c => {
+                        c.className = 'aspect-square rounded-full overflow-hidden border-2 border-gray-700 hover:border-gray-500 transition';
+                    });
+                    btn.className = 'aspect-square rounded-full overflow-hidden border-2 border-amber-400 scale-105 transition';
+                };
+                container.appendChild(btn);
+            });
+        }
+
+        function handleAvatarUpload(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                selectedPresetAvatar = e.target.result;
+                document.getElementById('inputAvatarUrl').value = '';
+                showStageToast('Foto profil kustom siap dicetak!', 'success');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function switchTab(tabName) {
+            ['sim', 'queue', 'tiktok'].forEach(t => {
+                const pane = document.getElementById(`tab-${t}`);
+                const btn = document.getElementById(`tabBtn-${t}`);
+                if (pane) pane.classList.toggle('hidden', t !== tabName);
+                if (btn) {
+                    if (t === tabName) {
+                        btn.classList.add('border-amber-400', 'text-amber-400');
+                        btn.classList.remove('border-transparent', 'text-gray-400');
+                    } else {
+                        btn.classList.remove('border-amber-400', 'text-amber-400');
+                        btn.classList.add('border-transparent', 'text-gray-400');
+                    }
+                }
+            });
+        }
+
+        function toggleObsMode(enable) {
+            document.body.classList.toggle('obs-mode', enable);
+            document.getElementById('controlPanel').classList.toggle('hidden', enable);
+            const exitBtn = document.getElementById('exitObsBtn');
+            exitBtn.classList.toggle('hidden', !enable);
+            exitBtn.classList.toggle('flex', enable);
+            setTimeout(() => resizeFireCanvas(), 120);
+        }
+
+        function toggleCampfireDisplay(show) {
+            const section = document.getElementById('campfireSection');
+            document.getElementById('fireCanvas').style.opacity = show ? '1' : '0';
+            document.getElementById('fireGlow').style.opacity = show ? '1' : '0';
+            section.style.background = show ? '' : '#00b140';
+        }
+
+        function updateWatermark(text) {
+            document.getElementById('stageWatermarkTop').textContent = text || 'LIVE PRINTER';
+        }
+
+        function updateSpeedLabel(val) {
+            printSpeed = parseFloat(val) || 1.0;
+            document.getElementById('speedLabel').textContent = `${printSpeed.toFixed(2)}x`;
+        }
+
+        function showStageToast(msg, type = 'info') {
+            const container = document.getElementById('stageToastContainer');
+            if (!container) return;
+            const el = document.createElement('div');
+            const colors = {
+                info: 'bg-gray-900/90 border-white/15 text-white',
+                success: 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200',
+                vip: 'bg-amber-950/95 border-amber-400/70 text-amber-200'
+            };
+            el.className = `toast-pop px-3 py-1.5 rounded-full border backdrop-blur-md text-[11px] font-semibold shadow-lg text-center ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            container.appendChild(el);
+            setTimeout(() => {
+                el.style.opacity = '0';
+                el.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => el.remove(), 300);
+            }, 2500);
+        }
+
+        // Paper Sheet Management
+        function createNewPaperPage(mode = 'grid') {
+            const track = document.getElementById('paperTrack');
+            const workspace = document.getElementById('plotterWorkspace');
+            const pageHeight = Math.max(260, workspace.clientHeight || 400);
+
+            const page = document.createElement('div');
+            page.style.height = `${pageHeight}px`;
+
+            if (mode === 'grid') {
+                page.className = 'paper-sheet w-full shrink-0 p-3 flex flex-col justify-center relative border-b border-dashed border-[#c7b595]';
+                page.innerHTML = `
+                    <div class="grid grid-cols-2 grid-rows-2 gap-2.5 w-full h-full">
+                        <div class="slot-box border border-black/15 rounded-md relative overflow-hidden bg-black/[0.015]" data-slot="0"></div>
+                        <div class="slot-box border border-black/15 rounded-md relative overflow-hidden bg-black/[0.015]" data-slot="1"></div>
+                        <div class="slot-box border border-black/15 rounded-md relative overflow-hidden bg-black/[0.015]" data-slot="2"></div>
+                        <div class="slot-box border border-black/15 rounded-md relative overflow-hidden bg-black/[0.015]" data-slot="3"></div>
+                    </div>
+                `;
+            } else if (mode === 'vip') {
+                page.className = 'paper-sheet w-full shrink-0 p-2 flex flex-col justify-center relative border-b border-dashed border-[#c7b595]';
+                page.innerHTML = `
+                    <div class="w-full h-full flex items-center justify-center">
+                        <div class="slot-box w-full h-full rounded-lg relative overflow-hidden bg-black/[0.015]" data-slot="0"></div>
+                    </div>
+                `;
+            } else {
+                page.className = 'paper-sheet w-full shrink-0 p-3 flex flex-col justify-center relative border-b border-dashed border-[#c7b595]';
+                page.innerHTML = `
+                    <div class="w-full h-full flex items-center justify-center">
+                        <div class="slot-box w-full h-full border border-black/15 rounded-md relative overflow-hidden bg-black/[0.015]" data-slot="0"></div>
+                    </div>
+                `;
+            }
+
+            track.appendChild(page);
+            const totalPages = track.children.length;
+            track.style.transform = `translateY(-${(totalPages - 1) * pageHeight}px)`;
+
+            if (totalPages > 4) {
+                track.removeChild(track.firstElementChild);
+                track.style.transition = 'none';
+                track.style.transform = `translateY(-${(track.children.length - 1) * pageHeight}px)`;
+                void track.offsetWidth;
+                track.style.transition = '';
+            }
+
+            activePageEl = page;
+            currentPageMode = mode;
+            currentSlotsFilled = 0;
+            return page;
+        }
+
+        function enqueuePrint(item) {
+            const name = item.username || 'Penonton';
+            const job = {
+                id: 'job-' + Date.now() + '-' + Math.floor(Math.random() * 9999),
+                username: name,
+                avatar: item.avatar || makeInitialAvatar(name),
+                size: item.size || 'normal',
+                status: 'pending'
+            };
+
+            if (job.size === 'vip') {
+                const firstPendingIdx = printQueue.findIndex(j => j.status === 'pending');
+                if (firstPendingIdx !== -1) {
+                    printQueue.splice(firstPendingIdx, 0, job);
+                } else {
+                    printQueue.push(job);
+                }
+                showStageToast(`👑 VIP: ${job.username} masuk prioritas!`, 'vip');
+            } else {
+                printQueue.push(job);
+            }
+
+            renderQueueUI();
+            processQueue();
+        }
+
+        function enqueueManual(size) {
+            ensureAudioResumed();
+            const username = document.getElementById('inputUsername').value.trim() || 'Penonton_TikTok';
+            const customUrl = document.getElementById('inputAvatarUrl').value.trim();
+            const avatar = customUrl || selectedPresetAvatar || makeInitialAvatar(username);
+            enqueuePrint({ username, avatar, size });
+        }
+
+        function toggleAutoDemo() {
+            ensureAudioResumed();
+            const btn = document.getElementById('btnAutoDemo');
+            if (autoDemoTimer) {
+                clearInterval(autoDemoTimer);
+                autoDemoTimer = null;
+                btn.innerHTML = `<i data-lucide="play-circle" class="w-4 h-4"></i> Auto-Demo Ramai`;
+                btn.classList.remove('bg-indigo-600', 'text-white');
+                btn.classList.add('bg-indigo-600/20', 'text-indigo-300');
+                if (window.lucide) lucide.createIcons();
+                showStageToast('Auto-Demo dihentikan', 'info');
+                return;
+            }
+
+            btn.innerHTML = `<i data-lucide="stop-circle" class="w-4 h-4"></i> Stop Auto-Demo`;
+            btn.classList.remove('bg-indigo-600/20', 'text-indigo-300');
+            btn.classList.add('bg-indigo-600', 'text-white');
+            if (window.lucide) lucide.createIcons();
+
+            const spawnNext = () => {
+                const user = DEMO_USERS[autoDemoIdx % DEMO_USERS.length];
+                enqueuePrint(user);
+                autoDemoIdx++;
+            };
+            spawnNext();
+            autoDemoTimer = setInterval(spawnNext, 2800);
+            showStageToast('Auto-Demo aktif!', 'success');
+        }
+
+        function resetAllQueue() {
+            if (autoDemoTimer) {
+                clearInterval(autoDemoTimer);
+                autoDemoTimer = null;
+                const btn = document.getElementById('btnAutoDemo');
+                if (btn) {
+                    btn.innerHTML = `<i data-lucide="play-circle" class="w-4 h-4"></i> Auto-Demo Ramai`;
+                    btn.classList.remove('bg-indigo-600', 'text-white');
+                    btn.classList.add('bg-indigo-600/20', 'text-indigo-300');
+                }
+            }
+            printQueue = [];
+            isPrinting = false;
+            playMotorSound(false);
+            const track = document.getElementById('paperTrack');
+            if (track) track.innerHTML = '';
+            createNewPaperPage('grid');
+            renderQueueUI();
+            setStageStatus('SIAP CETAK', 'emerald');
+            moveHead(50, 8, 250);
+            showStageToast('Antrean & kertas direset', 'info');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function removeQueueJob(id) {
+            printQueue = printQueue.filter(j => j.id !== id);
+            renderQueueUI();
+        }
+
+        function prioritizeQueueJob(id) {
+            const idx = printQueue.findIndex(j => j.id === id);
+            if (idx > 0 && printQueue[idx].status === 'pending') {
+                const [job] = printQueue.splice(idx, 1);
+                const firstPendingIdx = printQueue.findIndex(j => j.status === 'pending');
+                printQueue.splice(firstPendingIdx === -1 ? 0 : firstPendingIdx, 0, job);
+                renderQueueUI();
+            }
+        }
+
+        function clearPendingQueue() {
+            printQueue = printQueue.filter(j => j.status === 'printing' || j.status === 'done');
+            renderQueueUI();
+        }
+
+        function renderQueueUI() {
+            const pendingCount = printQueue.filter(j => j.status === 'pending' || j.status === 'printing').length;
+            document.getElementById('stageQueueCount').textContent = pendingCount;
+            document.getElementById('tabQueueBadge').textContent = pendingCount;
+
+            const list = document.getElementById('queueList');
+            if (!list) return;
+
+            if (printQueue.length === 0) {
+                list.innerHTML = `<div class="text-center py-8 text-xs text-gray-500 border border-dashed border-gray-800 rounded-xl">Belum ada antrean cetak.</div>`;
+                return;
+            }
+
+            const ordered = [...printQueue].reverse().slice(0, 25);
+            list.innerHTML = ordered.map(job => {
+                const badgeColor = job.size === 'vip' 
+                    ? 'bg-amber-500/20 text-amber-300 border-amber-500/40' 
+                    : job.size === 'big' 
+                        ? 'bg-pink-500/20 text-pink-300 border-pink-500/40' 
+                        : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                const statusLabel = job.status === 'printing' 
+                    ? '<span class="text-cyan-400 font-bold animate-pulse">Mencetak...</span>' 
+                    : job.status === 'done' 
+                        ? '<span class="text-gray-500">Selesai</span>' 
+                        : '<span class="text-amber-300">Menunggu</span>';
+
+                return `
+                    <div class="flex items-center justify-between bg-[#0b0e16] border border-gray-800 rounded-xl p-2.5 gap-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img src="${job.avatar}" onerror="this.onerror=null;this.src='${makeInitialAvatar(job.username)}'" class="w-9 h-9 rounded-full object-cover border border-gray-700 shrink-0">
+                            <div class="min-w-0">
+                                <div class="text-xs font-bold text-white truncate">${escapeHtml(job.username)}</div>
+                                <div class="flex items-center gap-1.5 text-[10px] mt-0.5">
+                                    <span class="px-1.5 py-0.2 rounded border uppercase font-semibold ${badgeColor}">${job.size}</span>
+                                    ${statusLabel}
+                                </div>
+                            </div>
+                        </div>
+                        ${job.status === 'pending' ? `
+                            <div class="flex items-center gap-1 shrink-0">
+                                <button onclick="prioritizeQueueJob('${job.id}')" title="Prioritaskan" class="p-1.5 text-amber-400 hover:bg-amber-500/10 rounded-lg">
+                                    <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <button onclick="removeQueueJob('${job.id}')" title="Hapus" class="p-1.5 text-rose-400 hover:bg-rose-500/10 rounded-lg">
+                                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }).join('');
+            if (window.lucide) lucide.createIcons();
+        }
+
+        function moveHead(xPercent, yPxOrPercent, durationMs = 200, isPercentY = true) {
+            const gantryY = document.getElementById('gantryY');
+            const printHeadX = document.getElementById('printHeadX');
+            if (!gantryY || !printHeadX) return;
+            gantryY.style.transition = `top ${durationMs}ms linear`;
+            printHeadX.style.transition = `left ${durationMs}ms ease-in-out`;
+            gantryY.style.top = isPercentY ? `${yPxOrPercent}%` : `${yPxOrPercent}px`;
+            printHeadX.style.left = `${xPercent}%`;
+        }
+
+        // Core Plotter Print Engine (Guaranteed Zero-Lock with try/finally)
+        async function processQueue() {
+            if (isPrinting) return;
+            const nextJob = printQueue.find(j => j.status === 'pending');
+            if (!nextJob) {
+                setStageStatus('SIAP CETAK', 'emerald');
+                return;
+            }
+
+            isPrinting = true;
+            try {
+                await printItem(nextJob);
+            } catch (err) {
+                console.error('Plotter print error:', err);
+                nextJob.status = 'done';
+            } finally {
+                playMotorSound(false);
+                const laserBeam = document.getElementById('laserBeam');
+                const headLed = document.getElementById('headLed');
+                if (laserBeam) laserBeam.classList.add('hidden');
+                if (headLed) headLed.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]';
+                isPrinting = false;
+                renderQueueUI();
+                setTimeout(() => processQueue(), 180);
+            }
+        }
+
+        async function printItem(nextJob) {
+            nextJob.status = 'printing';
+            renderQueueUI();
+            setStageStatus(`MENCETAK: ${nextJob.username}`, 'cyan');
+
+            const isVip = nextJob.size === 'vip';
+            const isLarge = nextJob.size === 'big' || isVip;
+            const targetMode = isVip ? 'vip' : (nextJob.size === 'big' ? 'single' : 'grid');
+
+            if (!activePageEl) {
+                createNewPaperPage(targetMode);
+            } else if (isLarge) {
+                createNewPaperPage(targetMode);
+                await sleep(760);
+            } else if (currentPageMode !== 'grid' || currentSlotsFilled >= 4) {
+                createNewPaperPage('grid');
+                await sleep(760);
+            }
+
+            const slotIdx = isLarge ? 0 : currentSlotsFilled;
+            const slotEl = activePageEl.querySelector(`[data-slot="${slotIdx}"]`);
+            if (!slotEl) return;
+            if (!isLarge) currentSlotsFilled++;
+
+            const safeName = escapeHtml(nextJob.username);
+            const fallbackAvatar = makeInitialAvatar(nextJob.username, isVip ? '#3b2212' : '#1f2937', isVip ? '#f5d97e' : '#f9fafb');
+            let activeInnerCard = null;
+
+            if (isVip) {
+                // VIP Classic Museum Frame + "THANKS TO BIG BOS"
+                slotEl.className = 'slot-box rounded-lg relative overflow-hidden vip-classic-outer p-2 w-full h-full';
+                const cornerSvg = `<svg viewBox="0 0 36 36" class="w-7 h-7 text-[#d4af37] drop-shadow-sm" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 34V12C2 6.477 6.477 2 12 2h22"/><path d="M7 34V14a7 7 0 0 1 7-7h20" opacity="0.65"/><circle cx="9.5" cy="9.5" r="2.2" fill="currentColor"/><path d="M16 4c1 3 3 5 6 6M4 16c3 1 5 3 6 6" opacity="0.8"/></svg>`;
+
+                activeInnerCard = document.createElement('div');
+                activeInnerCard.className = 'w-full h-full vip-classic-gold-trim p-[3px] rounded-md relative';
+                activeInnerCard.style.clipPath = 'inset(0 0 100% 0)';
+                activeInnerCard.innerHTML = `
+                    <div class="w-full h-full vip-parchment rounded-[4px] border border-[#6e461f]/75 flex flex-col items-center justify-between py-2 px-2 relative overflow-hidden">
+                        <!-- Ornate Corner Flourishes -->
+                        <div class="absolute top-1 left-1 pointer-events-none">${cornerSvg}</div>
+                        <div class="absolute top-1 right-1 pointer-events-none -scale-x-100">${cornerSvg}</div>
+                        <div class="absolute bottom-1 left-1 pointer-events-none -scale-y-100">${cornerSvg}</div>
+                        <div class="absolute bottom-1 right-1 pointer-events-none -scale-x-100 -scale-y-100">${cornerSvg}</div>
+
+                        <!-- Top Crest & Thanks To Big Bos Banner -->
+                        <div class="relative z-10 flex flex-col items-center gap-1">
+                            <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#3b1e0f] border border-[#d4af37] shadow-md">
+                                <span class="font-classic-display text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.18em] text-[#f5d97e]">★ VIP CLASSIC ★</span>
+                            </div>
+                            <div class="vip-thanks-badge px-3 py-0.5 rounded-full">
+                                <span class="font-classic-display text-[9.5px] sm:text-[10.5px] font-extrabold tracking-[0.16em] text-[#5c3d0d] uppercase">THANKS TO BIG BOS</span>
+                            </div>
+                        </div>
+
+                        <!-- Extra Large Centerpiece Portrait -->
+                        <div class="relative z-10 my-1 flex items-center justify-center flex-1 w-full">
+                            <div class="relative w-[78%] max-w-[235px] aspect-square vip-portrait-ring p-1.5 rounded-full flex items-center justify-center">
+                                <div class="w-full h-full rounded-full overflow-hidden border-[3px] border-[#3b1e0f] shadow-inner bg-[#2a1a10]">
+                                    <img src="${nextJob.avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}'" class="w-full h-full object-cover sepia-[.15] contrast-[1.06]">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Classic Bottom Ribbon -->
+                        <div class="relative z-10 w-[94%] vip-ribbon py-1.5 px-3 rounded-sm text-center">
+                            <div class="font-classic-serif text-sm sm:text-base font-bold text-[#fbe5a2] tracking-wide truncate leading-tight drop-shadow">${safeName}</div>
+                            <div class="font-classic-display text-[8px] tracking-[0.22em] text-[#d9b86c]/90 uppercase mt-0.5">Legendary Patron</div>
+                        </div>
+                    </div>
+                `;
+            } else if (nextJob.size === 'big') {
+                slotEl.className = 'slot-box rounded-lg relative overflow-hidden border-[2.5px] border-pink-500/80 bg-[#fffaf0] shadow-[0_0_16px_rgba(236,72,153,0.22)]';
+                activeInnerCard = document.createElement('div');
+                activeInnerCard.className = 'w-full h-full flex flex-col items-center justify-center p-3 gap-2';
+                activeInnerCard.style.clipPath = 'inset(0 0 100% 0)';
+                activeInnerCard.innerHTML = `
+                    <div class="px-2.5 py-0.5 rounded-full bg-pink-600 text-white text-[9px] font-bold tracking-widest uppercase">★ BIG PRINT ★</div>
+                    <div class="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden border-[3px] border-pink-500 shadow-lg shrink-0">
+                        <img src="${nextJob.avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}'" class="w-full h-full object-cover">
+                    </div>
+                    <div class="px-2 w-full text-center">
+                        <div class="text-base font-extrabold text-zinc-900 truncate leading-tight">${safeName}</div>
+                    </div>
+                `;
+            } else {
+                slotEl.className = 'slot-box rounded-md relative overflow-hidden border-2 border-zinc-900 bg-[#fbf6e9]';
+                activeInnerCard = document.createElement('div');
+                activeInnerCard.className = 'w-full h-full flex flex-col items-center justify-center p-2';
+                activeInnerCard.style.clipPath = 'inset(0 0 100% 0)';
+                activeInnerCard.innerHTML = `
+                    <div class="relative w-20 h-20 sm:w-22 sm:h-22 rounded-full overflow-hidden border-[2.5px] border-zinc-900 shrink-0">
+                        <img src="${nextJob.avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}'" class="w-full h-full object-cover">
+                    </div>
+                    <div class="mt-2 px-1 w-full text-center">
+                        <div class="text-[11px] font-extrabold text-zinc-900 truncate leading-tight">${safeName}</div>
+                    </div>
+                `;
+            }
+
+            slotEl.innerHTML = '';
+            slotEl.appendChild(activeInnerCard);
+
+            // Force layout reflow to compute accurate coordinates
+            void slotEl.offsetHeight;
+
+            const workspace = document.getElementById('plotterWorkspace');
+            const wsRect = workspace.getBoundingClientRect();
+            const slotRect = slotEl.getBoundingClientRect();
+
+            const startY = Math.max(0, slotRect.top - wsRect.top);
+            const endY = Math.min(wsRect.height - 20, slotRect.bottom - wsRect.top);
+            const leftX = ((slotRect.left - wsRect.left) / Math.max(1, wsRect.width)) * 100;
+            const rightX = ((slotRect.right - wsRect.left) / Math.max(1, wsRect.width)) * 100;
+
+            const laserBeam = document.getElementById('laserBeam');
+            const headLed = document.getElementById('headLed');
+            if (laserBeam) laserBeam.classList.remove('hidden');
+            if (headLed) {
+                headLed.className = isVip 
+                    ? 'w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]'
+                    : 'w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]';
+            }
+
+            const passes = isVip ? 16 : (isLarge ? 12 : 8);
+            const passDuration = Math.max(90, 220 / printSpeed);
+            playMotorSound(true);
+
+            for (let i = 0; i <= passes; i++) {
+                const progress = i / passes;
+                const currentY = startY + (endY - startY) * progress;
+                const targetX = (i % 2 === 0) ? Math.min(94, rightX - 2) : Math.max(6, leftX + 2);
+
+                moveHead(targetX, currentY, passDuration, false);
+                activeInnerCard.style.transition = `clip-path ${passDuration}ms linear`;
+                activeInnerCard.style.clipPath = `inset(0 0 ${100 - progress * 100}% 0)`;
+
+                playMotorSound(true);
+                await sleep(passDuration);
+            }
+
+            activeInnerCard.style.clipPath = 'inset(0 0 0% 0)';
+            playMotorSound(false);
+            moveHead(50, 8, 420, true);
+            nextJob.status = 'done';
+            await sleep(320);
+        }
+
+        function setStageStatus(text, color) {
+            document.getElementById('stageStatusText').textContent = text;
+            const dot = document.getElementById('stageStatusDot');
+            dot.className = `w-2 h-2 rounded-full shrink-0 ${color === 'cyan' ? 'bg-cyan-400 animate-ping' : 'bg-emerald-400 animate-pulse'}`;
+        }
+
+        function sleep(ms) {
+            return new Promise(resolve => setTimeout(resolve, ms));
+        }
+
+        // ==========================================
+        // WEBSOCKET INTEGRATION (TikFinity / Node.js)
+        // ==========================================
+        function connectWebSocket() {
+            const url = document.getElementById('inputWsUrl').value.trim();
+            if (!url) return;
+
+            try {
+                ws = new WebSocket(url);
+                updateWsUI('connecting', 'Menghubungkan...');
+
+                ws.onopen = () => {
+                    updateWsUI('connected', 'Connected (TikTok Live)');
+                    showStageToast('Terhubung ke TikTok Live WebSocket!', 'success');
+                };
+
+                ws.onmessage = (event) => {
+                    try {
+                        const data = JSON.parse(event.data);
+                        handleIncomingTikTokEvent(data);
+                    } catch (e) {
+                        console.log('Raw WS message:', event.data);
+                    }
+                };
+
+                ws.onerror = () => {
+                    updateWsUI('disconnected', 'Gagal Terhubung (Simulasi)');
+                };
+
+                ws.onclose = () => {
+                    updateWsUI('disconnected', 'Mode Simulasi (Disconnected)');
+                    ws = null;
+                };
+            } catch (err) {
+                updateWsUI('disconnected', 'URL WebSocket tidak valid');
+            }
+        }
+
+        function disconnectWebSocket() {
+            if (ws) {
+                ws.close();
+                ws = null;
+            }
+            updateWsUI('disconnected', 'Mode Simulasi (Disconnected)');
+        }
+
+        function updateWsUI(state, text) {
+            const dot = document.getElementById('wsDot');
+            const statusText = document.getElementById('wsStatusText');
+            const btnConn = document.getElementById('btnWsConnect');
+            const btnDisc = document.getElementById('btnWsDisconnect');
+
+            statusText.textContent = text;
+            if (state === 'connected') {
+                dot.className = 'w-3 h-3 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]';
+                btnConn.disabled = true;
+                btnConn.classList.add('opacity-50', 'cursor-not-allowed');
+                btnDisc.disabled = false;
+                btnDisc.className = 'bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition';
+            } else if (state === 'connecting') {
+                dot.className = 'w-3 h-3 rounded-full bg-amber-400 animate-pulse';
+            } else {
+                dot.className = 'w-3 h-3 rounded-full bg-gray-500';
+                btnConn.disabled = false;
+                btnConn.classList.remove('opacity-50', 'cursor-not-allowed');
+                btnDisc.disabled = true;
+                btnDisc.className = 'bg-gray-800 text-gray-500 font-bold text-xs py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition cursor-not-allowed';
+            }
+        }
+
+        function handleIncomingTikTokEvent(payload) {
+            const eventType = payload.event || payload.type || '';
+            const info = payload.data || payload;
+
+            if (eventType.toLowerCase() === 'gift' || info.giftName) {
+                const giftName = (info.giftName || '').toLowerCase();
+                const username = info.nickname || info.uniqueId || 'Penonton';
+                const avatar = info.profilePictureUrl || info.avatar || makeInitialAvatar(username);
+
+                const mapNormal = document.getElementById('mapNormal').value.toLowerCase().split(',').map(s => s.trim());
+                const mapBig = document.getElementById('mapBig').value.toLowerCase().split(',').map(s => s.trim());
+                const mapVip = document.getElementById('mapVip').value.toLowerCase().split(',').map(s => s.trim());
+
+                let size = 'normal';
+                if (mapVip.some(g => g && giftName.includes(g))) size = 'vip';
+                else if (mapBig.some(g => g && giftName.includes(g))) size = 'big';
+                else if (mapNormal.some(g => g && giftName.includes(g))) size = 'normal';
+
+                enqueuePrint({ username, avatar, size });
+            }
+        }
+
+        // ==========================================
+        // CAMPFIRE PARTICLE CANVAS ANIMATION (60FPS)
+        // ==========================================
+        const fireCanvas = document.getElementById('fireCanvas');
+        const fCtx = fireCanvas.getContext('2d');
+        let particles = [];
+
+        function resizeFireCanvas() {
+            const rect = fireCanvas.parentElement.getBoundingClientRect();
+            fireCanvas.width = rect.width;
+            fireCanvas.height = rect.height;
+        }
+
+        class Ember {
+            constructor(isSpark = false) {
+                this.reset(isSpark);
+            }
+            reset(isSpark) {
+                const w = fireCanvas.width;
+                const h = fireCanvas.height;
+                this.isSpark = isSpark;
+                this.x = w * 0.5 + (Math.random() - 0.5) * (isSpark ? w * 0.45 : w * 0.28);
+                this.y = h + 10;
+                this.vx = (Math.random() - 0.5) * (isSpark ? 1.4 : 0.6);
+                this.vy = -(Math.random() * (isSpark ? 2.2 : 1.8) + 1.0);
+                this.size = isSpark ? Math.random() * 2.5 + 1 : Math.random() * 26 + 14;
+                this.life = 1;
+                this.decay = Math.random() * 0.014 + (isSpark ? 0.005 : 0.012);
+                this.hue = isSpark ? 35 + Math.random() * 20 : 12 + Math.random() * 28;
+            }
+            update() {
+                this.x += this.vx + Math.sin(this.y * 0.04) * 0.4;
+                this.y += this.vy;
+                this.life -= this.decay;
+                if (!this.isSpark) this.size *= 0.985;
+                if (this.life <= 0 || this.y < -20) this.reset(this.isSpark);
+            }
+            draw() {
+                fCtx.save();
+                fCtx.globalCompositeOperation = 'screen';
+                fCtx.globalAlpha = Math.max(0, this.life);
+                const grad = fCtx.createRadialGradient(this.x, this.y, 0, this.x, this.y, this.size);
+                if (this.isSpark) {
+                    grad.addColorStop(0, `hsla(${this.hue}, 100%, 80%, 1)`);
+                    grad.addColorStop(1, `hsla(${this.hue}, 100%, 50%, 0)`);
+                } else {
+                    grad.addColorStop(0, `hsla(${this.hue + 15}, 100%, 65%, 0.85)`);
+                    grad.addColorStop(0.5, `hsla(${this.hue}, 100%, 45%, 0.45)`);
+                    grad.addColorStop(1, `hsla(5, 100%, 25%, 0)`);
+                }
+                fCtx.fillStyle = grad;
+                fCtx.beginPath();
+                fCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                fCtx.fill();
+                fCtx.restore();
+            }
+        }
+
+        function initCampfire() {
+            resizeFireCanvas();
+            particles = [];
+            for (let i = 0; i < 42; i++) particles.push(new Ember(false));
+            for (let i = 0; i < 28; i++) particles.push(new Ember(true));
+        }
+
+        function animateCampfire() {
+            fCtx.clearRect(0, 0, fireCanvas.width, fireCanvas.height);
+
+            const w = fireCanvas.width;
+            const h = fireCanvas.height;
+            fCtx.save();
+            fCtx.strokeStyle = '#2d1a10';
+            fCtx.lineWidth = 14;
+            fCtx.lineCap = 'round';
+            fCtx.beginPath();
+            fCtx.moveTo(w * 0.32, h - 6);
+            fCtx.lineTo(w * 0.68, h - 22);
+            fCtx.stroke();
+            fCtx.beginPath();
+            fCtx.moveTo(w * 0.68, h - 6);
+            fCtx.lineTo(w * 0.32, h - 22);
+            fCtx.stroke();
+            fCtx.restore();
+
+            particles.forEach(p => {
+                p.update();
+                p.draw();
+            });
+            requestAnimationFrame(animateCampfire);
+        }
+
+        window.addEventListener('resize', resizeFireCanvas);
+
+        window.onload = () => {
+            initPresets();
+            createNewPaperPage('grid');
+            initCampfire();
+            animateCampfire();
+        };
+    </script>
+</body>
+</html>
