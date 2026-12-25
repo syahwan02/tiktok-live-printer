@@ -236,40 +236,40 @@
             <!-- ========================================== -->
             <!-- BOTTOM 40%: COZY CAMPFIRE & OVERLAY SPACE  -->
             <!-- ========================================== -->
-            <section id="campfireSection" class="relative w-full h-[40%] bg-gradient-to-b from-[#0f0b09] via-[#1a0d07] to-[#050302] overflow-hidden z-10">
+            <section id="campfireSection" class="relative w-full h-[40%] bg-gradient-to-b from-[#0f0b09] via-[#1a0d07] to-[#050302] overflow-visible z-10">
                 <!-- Campfire Canvas Animation -->
                 <canvas id="fireCanvas" class="w-full h-full block"></canvas>
 
                 <!-- Warm Ambient Glow -->
-                <div id="fireGlow" class="pointer-events-none absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-orange-600/35 via-amber-500/10 to-transparent"></div>
+                <div id="fireGlow" class="pointer-events-none absolute inset-x-0 top-[-115%] h-[215%] bg-gradient-to-t from-orange-600/55 via-amber-500/25 via-55% to-transparent"></div>
 
-                <!-- Overlay Gift Legend (Bottom Right) -->
-                <div class="absolute right-3 bottom-4 z-20 flex flex-col gap-1.5 pointer-events-none">
-                    <div class="flex items-center gap-2 bg-black/55 backdrop-blur-sm border border-white/10 rounded-full pl-1.5 pr-2.5 py-1">
-                        <span class="text-sm">🌹</span>
+                <!-- Overlay Gift Legend: enlarged and raised to the print-area boundary -->
+                <div id="giftLegend" class="absolute right-3 -top-16 z-40 flex flex-col gap-2 pointer-events-none">
+                    <div class="flex items-center gap-3 bg-black/75 backdrop-blur-md border border-rose-300/35 rounded-2xl pl-3 pr-5 py-2.5 shadow-[0_4px_18px_rgba(0,0,0,0.5)] min-w-[154px]">
+                        <span class="text-3xl leading-none">🌹</span>
                         <div class="leading-tight">
-                            <div class="text-[9px] text-amber-300 font-bold">1 Koin</div>
-                            <div class="text-[10px] text-white font-semibold">Normal</div>
+                            <div class="text-sm text-amber-300 font-extrabold">1 Koin</div>
+                            <div class="text-base text-white font-extrabold">Normal</div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 bg-black/55 backdrop-blur-sm border border-white/10 rounded-full pl-1.5 pr-2.5 py-1">
-                        <span class="text-sm">🍩</span>
+                    <div class="flex items-center gap-3 bg-black/75 backdrop-blur-md border border-pink-300/35 rounded-2xl pl-3 pr-5 py-2.5 shadow-[0_4px_18px_rgba(0,0,0,0.5)] min-w-[154px]">
+                        <span class="text-3xl leading-none">🍩</span>
                         <div class="leading-tight">
-                            <div class="text-[9px] text-pink-300 font-bold">30 Koin</div>
-                            <div class="text-[10px] text-white font-semibold">Big</div>
+                            <div class="text-sm text-pink-300 font-extrabold">30 Koin</div>
+                            <div class="text-base text-white font-extrabold">Big</div>
                         </div>
                     </div>
-                    <div class="flex items-center gap-2 bg-black/55 backdrop-blur-sm border border-amber-400/45 rounded-full pl-1.5 pr-2.5 py-1">
-                        <span class="text-sm">🦁</span>
+                    <div class="flex items-center gap-3 bg-black/80 backdrop-blur-md border border-amber-300/55 rounded-2xl pl-3 pr-5 py-2.5 shadow-[0_4px_20px_rgba(245,158,11,0.22)] min-w-[154px]">
+                        <span class="text-3xl leading-none">🫶</span>
                         <div class="leading-tight">
-                            <div class="text-[9px] text-yellow-300 font-bold">VIP</div>
-                            <div class="text-[10px] text-white font-semibold">Legendary</div>
+                            <div class="text-sm text-yellow-300 font-extrabold">VIP</div>
+                            <div class="text-base text-white font-extrabold">Tangan Bentuk Hati</div>
                         </div>
                     </div>
                 </div>
 
                 <!-- Clean Space Hint for TikTok Comments -->
-                <div class="absolute left-3 bottom-4 z-20 max-w-[60%] pointer-events-none">
+                <div class="absolute left-3 top-4 z-30 max-w-[60%] pointer-events-none">
                     <div class="bg-black/45 backdrop-blur-sm border border-white/10 rounded-xl px-2.5 py-1.5 text-[10px] text-white/80 leading-snug">
                         <span class="text-amber-400 font-semibold">Area Overlay Komentar</span><br>
                         Kirim 🌹 untuk cetak foto profilmu otomatis!
@@ -964,141 +964,84 @@
             setStageStatus(`MENCETAK: ${nextJob.username}`, 'cyan');
 
             const isVip = nextJob.size === 'vip';
-            const isLarge = nextJob.size === 'big' || isVip;
-            const targetMode = isVip ? 'vip' : (nextJob.size === 'big' ? 'single' : 'grid');
+            const isBig = nextJob.size === 'big';
+            // Rose/Normal = four large portraits on one 2x2 sheet.
+            // Big and VIP retain one large portrait on a full sheet.
+            const targetMode = (isVip || isBig) ? (isVip ? 'vip' : 'single') : 'grid';
 
             if (!activePageEl) {
                 createNewPaperPage(targetMode);
-            } else if (isLarge) {
+            } else {
                 createNewPaperPage(targetMode);
-                await sleep(760);
-            } else if (currentPageMode !== 'grid' || currentSlotsFilled >= 4) {
-                createNewPaperPage('grid');
-                await sleep(760);
+                await sleep(500);
             }
 
-            const slotIdx = isLarge ? 0 : currentSlotsFilled;
-            const slotEl = activePageEl.querySelector(`[data-slot="${slotIdx}"]`);
-            if (!slotEl) return;
-            if (!isLarge) currentSlotsFilled++;
-
+            const slotIndexes = targetMode === 'grid' ? [0, 1, 2, 3] : [0];
             const safeName = escapeHtml(nextJob.username);
             const fallbackAvatar = makeInitialAvatar(nextJob.username, isVip ? '#3b2212' : '#1f2937', isVip ? '#f5d97e' : '#f9fafb');
-            let activeInnerCard = null;
-
-            if (isVip) {
-                // VIP Classic Museum Frame + "THANKS TO BIG BOS"
-                slotEl.className = 'slot-box rounded-lg relative overflow-hidden vip-classic-outer p-2 w-full h-full';
-                const cornerSvg = `<svg viewBox="0 0 36 36" class="w-7 h-7 text-[#d4af37] drop-shadow-sm" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 34V12C2 6.477 6.477 2 12 2h22"/><path d="M7 34V14a7 7 0 0 1 7-7h20" opacity="0.65"/><circle cx="9.5" cy="9.5" r="2.2" fill="currentColor"/><path d="M16 4c1 3 3 5 6 6M4 16c3 1 5 3 6 6" opacity="0.8"/></svg>`;
-
-                activeInnerCard = document.createElement('div');
-                activeInnerCard.className = 'w-full h-full vip-classic-gold-trim p-[3px] rounded-md relative';
-                activeInnerCard.style.clipPath = 'inset(0 0 100% 0)';
-                activeInnerCard.innerHTML = `
-                    <div class="w-full h-full vip-parchment rounded-[4px] border border-[#6e461f]/75 flex flex-col items-center justify-between py-2 px-2 relative overflow-hidden">
-                        <!-- Ornate Corner Flourishes -->
-                        <div class="absolute top-1 left-1 pointer-events-none">${cornerSvg}</div>
-                        <div class="absolute top-1 right-1 pointer-events-none -scale-x-100">${cornerSvg}</div>
-                        <div class="absolute bottom-1 left-1 pointer-events-none -scale-y-100">${cornerSvg}</div>
-                        <div class="absolute bottom-1 right-1 pointer-events-none -scale-x-100 -scale-y-100">${cornerSvg}</div>
-
-                        <!-- Top Crest & Thanks To Big Bos Banner -->
-                        <div class="relative z-10 flex flex-col items-center gap-1">
-                            <div class="flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#3b1e0f] border border-[#d4af37] shadow-md">
-                                <span class="font-classic-display text-[8.5px] sm:text-[9.5px] font-bold tracking-[0.18em] text-[#f5d97e]">★ VIP CLASSIC ★</span>
-                            </div>
-                            <div class="vip-thanks-badge px-3 py-0.5 rounded-full">
-                                <span class="font-classic-display text-[9.5px] sm:text-[10.5px] font-extrabold tracking-[0.16em] text-[#5c3d0d] uppercase">THANKS TO BIG BOS</span>
-                            </div>
-                        </div>
-
-                        <!-- Extra Large Centerpiece Portrait -->
-                        <div class="relative z-10 my-1 flex items-center justify-center flex-1 w-full">
-                            <div class="relative w-[78%] max-w-[235px] aspect-square vip-portrait-ring p-1.5 rounded-full flex items-center justify-center">
-                                <div class="w-full h-full rounded-full overflow-hidden border-[3px] border-[#3b1e0f] shadow-inner bg-[#2a1a10]">
-                                    <img src="${nextJob.avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}'" class="w-full h-full object-cover sepia-[.15] contrast-[1.06]">
-                                </div>
-                            </div>
-                        </div>
-
-                        <!-- Classic Bottom Ribbon -->
-                        <div class="relative z-10 w-[94%] vip-ribbon py-1.5 px-3 rounded-sm text-center">
-                            <div class="font-classic-serif text-sm sm:text-base font-bold text-[#fbe5a2] tracking-wide truncate leading-tight drop-shadow">${safeName}</div>
-                            <div class="font-classic-display text-[8px] tracking-[0.22em] text-[#d9b86c]/90 uppercase mt-0.5">Legendary Patron</div>
-                        </div>
-                    </div>
-                `;
-            } else if (nextJob.size === 'big') {
-                slotEl.className = 'slot-box rounded-lg relative overflow-hidden border-[2.5px] border-pink-500/80 bg-[#fffaf0] shadow-[0_0_16px_rgba(236,72,153,0.22)]';
-                activeInnerCard = document.createElement('div');
-                activeInnerCard.className = 'w-full h-full flex flex-col items-center justify-center p-3 gap-2';
-                activeInnerCard.style.clipPath = 'inset(0 0 100% 0)';
-                activeInnerCard.innerHTML = `
-                    <div class="px-2.5 py-0.5 rounded-full bg-pink-600 text-white text-[9px] font-bold tracking-widest uppercase">★ BIG PRINT ★</div>
-                    <div class="relative w-36 h-36 sm:w-44 sm:h-44 rounded-full overflow-hidden border-[3px] border-pink-500 shadow-lg shrink-0">
-                        <img src="${nextJob.avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}'" class="w-full h-full object-cover">
-                    </div>
-                    <div class="px-2 w-full text-center">
-                        <div class="text-base font-extrabold text-zinc-900 truncate leading-tight">${safeName}</div>
-                    </div>
-                `;
-            } else {
-                slotEl.className = 'slot-box rounded-md relative overflow-hidden border-2 border-zinc-900 bg-[#fbf6e9]';
-                activeInnerCard = document.createElement('div');
-                activeInnerCard.className = 'w-full h-full flex flex-col items-center justify-center p-2';
-                activeInnerCard.style.clipPath = 'inset(0 0 100% 0)';
-                activeInnerCard.innerHTML = `
-                    <div class="relative w-20 h-20 sm:w-22 sm:h-22 rounded-full overflow-hidden border-[2.5px] border-zinc-900 shrink-0">
-                        <img src="${nextJob.avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}'" class="w-full h-full object-cover">
-                    </div>
-                    <div class="mt-2 px-1 w-full text-center">
-                        <div class="text-[11px] font-extrabold text-zinc-900 truncate leading-tight">${safeName}</div>
-                    </div>
-                `;
-            }
-
-            slotEl.innerHTML = '';
-            slotEl.appendChild(activeInnerCard);
-
-            // Force layout reflow to compute accurate coordinates
-            void slotEl.offsetHeight;
-
             const workspace = document.getElementById('plotterWorkspace');
             const wsRect = workspace.getBoundingClientRect();
-            const slotRect = slotEl.getBoundingClientRect();
-
-            const startY = Math.max(0, slotRect.top - wsRect.top);
-            const endY = Math.min(wsRect.height - 20, slotRect.bottom - wsRect.top);
-            const leftX = ((slotRect.left - wsRect.left) / Math.max(1, wsRect.width)) * 100;
-            const rightX = ((slotRect.right - wsRect.left) / Math.max(1, wsRect.width)) * 100;
-
             const laserBeam = document.getElementById('laserBeam');
             const headLed = document.getElementById('headLed');
             if (laserBeam) laserBeam.classList.remove('hidden');
             if (headLed) {
-                headLed.className = isVip 
+                headLed.className = isVip
                     ? 'w-1.5 h-1.5 rounded-full bg-amber-400 shadow-[0_0_10px_#fbbf24]'
                     : 'w-1.5 h-1.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#22d3ee]';
             }
 
-            const passes = isVip ? 16 : (isLarge ? 12 : 8);
-            const passDuration = Math.max(90, 220 / printSpeed);
             playMotorSound(true);
+            for (const slotIdx of slotIndexes) {
+                const slotEl = activePageEl.querySelector(`[data-slot="${slotIdx}"]`);
+                if (!slotEl) continue;
+                let card;
+                slotEl.innerHTML = '';
 
-            for (let i = 0; i <= passes; i++) {
-                const progress = i / passes;
-                const currentY = startY + (endY - startY) * progress;
-                const targetX = (i % 2 === 0) ? Math.min(94, rightX - 2) : Math.max(6, leftX + 2);
+                if (isVip) {
+                    slotEl.className = 'slot-box rounded-lg relative overflow-hidden vip-classic-outer p-2 w-full h-full';
+                    card = document.createElement('div');
+                    card.className = 'w-full h-full vip-classic-gold-trim p-[3px] rounded-md relative';
+                    card.style.clipPath = 'inset(0 0 100% 0)';
+                    const corner = `<svg viewBox="0 0 36 36" class="w-7 h-7 text-[#d4af37]" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M2 34V12C2 6.477 6.477 2 12 2h22"/><circle cx="9.5" cy="9.5" r="2.2" fill="currentColor"/></svg>`;
+                    card.innerHTML = `<div class="w-full h-full vip-parchment rounded-[4px] border border-[#6e461f]/75 flex flex-col items-center justify-around py-2 px-2 relative overflow-hidden"><div class="absolute top-1 left-1">${corner}</div><div class="absolute top-1 right-1 -scale-x-100">${corner}</div><div class="text-[10px] font-bold tracking-widest text-[#5c3d0d]">★ VIP CLASSIC ★</div><div class="relative w-[82%] max-w-[300px] aspect-square rounded-full overflow-hidden border-[5px] border-[#3b1e0f] shadow-xl"><img src="${nextJob.avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}'" class="w-full h-full object-cover"></div><div class="w-[94%] bg-[#5b351b] text-center py-2 px-2"><div class="text-base font-bold text-amber-100 truncate">${safeName}</div><div class="text-[9px] tracking-widest text-amber-200">LEGENDARY PATRON</div></div></div>`;
+                } else if (isBig) {
+                    slotEl.className = 'slot-box rounded-lg relative overflow-hidden border-[2.5px] border-pink-500/80 bg-[#fffaf0] shadow-[0_0_16px_rgba(236,72,153,0.22)]';
+                    card = document.createElement('div');
+                    card.className = 'w-full h-full flex flex-col items-center justify-center p-2 gap-2';
+                    card.style.clipPath = 'inset(0 0 100% 0)';
+                    card.innerHTML = `<div class="px-2.5 py-0.5 rounded-full bg-pink-600 text-white text-[9px] font-bold tracking-widest">★ BIG PRINT ★</div><div class="relative w-[78%] max-w-[300px] aspect-square rounded-full overflow-hidden border-[5px] border-pink-500 shadow-xl shrink-0"><img src="${nextJob.avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}'" class="w-full h-full object-cover"></div><div class="px-2 w-full text-center"><div class="text-base font-extrabold text-zinc-900 truncate">${safeName}</div></div>`;
+                } else {
+                    slotEl.className = 'slot-box rounded-md relative overflow-hidden border-2 border-zinc-900 bg-[#fbf6e9]';
+                    card = document.createElement('div');
+                    card.className = 'w-full h-full flex flex-col items-center justify-center p-1';
+                    card.style.clipPath = 'inset(0 0 100% 0)';
+                    // Large portrait in each of the four 2x2 cells.
+                    card.innerHTML = `<div class="relative w-[84%] max-w-[210px] aspect-square rounded-full overflow-hidden border-[3px] border-zinc-900 shadow-lg shrink-0"><img src="${nextJob.avatar}" onerror="this.onerror=null;this.src='${fallbackAvatar}'" class="w-full h-full object-cover"></div><div class="mt-1 px-1 w-full text-center"><div class="text-xs sm:text-sm font-extrabold text-zinc-900 truncate leading-tight">${safeName}</div></div>`;
+                }
 
-                moveHead(targetX, currentY, passDuration, false);
-                activeInnerCard.style.transition = `clip-path ${passDuration}ms linear`;
-                activeInnerCard.style.clipPath = `inset(0 0 ${100 - progress * 100}% 0)`;
+                slotEl.appendChild(card);
+                void slotEl.offsetHeight;
+                const rect = slotEl.getBoundingClientRect();
+                const startY = Math.max(0, rect.top - wsRect.top);
+                const endY = Math.min(wsRect.height - 20, rect.bottom - wsRect.top);
+                const leftX = ((rect.left - wsRect.left) / Math.max(1, wsRect.width)) * 100;
+                const rightX = ((rect.right - wsRect.left) / Math.max(1, wsRect.width)) * 100;
+                const passes = isVip ? 14 : (isBig ? 12 : 7);
+                const passDuration = Math.max(85, 190 / printSpeed);
 
-                playMotorSound(true);
-                await sleep(passDuration);
+                for (let i = 0; i <= passes; i++) {
+                    const progress = i / passes;
+                    const currentY = startY + (endY - startY) * progress;
+                    const targetX = (i % 2 === 0) ? Math.min(94, rightX - 2) : Math.max(6, leftX + 2);
+                    moveHead(targetX, currentY, passDuration, false);
+                    card.style.transition = `clip-path ${passDuration}ms linear`;
+                    card.style.clipPath = `inset(0 0 ${100 - progress * 100}% 0)`;
+                    await sleep(passDuration);
+                }
+                card.style.clipPath = 'inset(0 0 0% 0)';
+                if (targetMode === 'grid' && slotIdx !== 3) await sleep(130);
             }
 
-            activeInnerCard.style.clipPath = 'inset(0 0 0% 0)';
             playMotorSound(false);
             moveHead(50, 8, 420, true);
             nextJob.status = 'done';
@@ -1231,10 +1174,10 @@
                 this.x = w * 0.5 + (Math.random() - 0.5) * (isSpark ? w * 0.45 : w * 0.28);
                 this.y = h + 10;
                 this.vx = (Math.random() - 0.5) * (isSpark ? 1.4 : 0.6);
-                this.vy = -(Math.random() * (isSpark ? 2.2 : 1.8) + 1.0);
+                this.vy = -(Math.random() * (isSpark ? 3.4 : 2.6) + (isSpark ? 2.0 : 1.5));
                 this.size = isSpark ? Math.random() * 2.5 + 1 : Math.random() * 26 + 14;
                 this.life = 1;
-                this.decay = Math.random() * 0.014 + (isSpark ? 0.005 : 0.012);
+                this.decay = Math.random() * 0.006 + (isSpark ? 0.0025 : 0.006);
                 this.hue = isSpark ? 35 + Math.random() * 20 : 12 + Math.random() * 28;
             }
             update() {
