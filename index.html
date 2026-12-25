@@ -654,6 +654,24 @@
             setTimeout(() => resizeFireCanvas(), 120);
         }
 
+        // Auto-enable clean display when opened as a TikTok LIVE Studio source.
+        // Use: https://syahwan02.github.io/tiktok-live-printer/?mode=obs
+        window.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('mode') === 'obs') {
+                toggleObsMode(true);
+                // A TikTok LIVE Studio browser source is a separate page instance.
+                // Connect this instance to TikFinity too, otherwise gifts received
+                // by the control page will never trigger printing in the live preview.
+                if (params.get('autoconnect') !== '0') {
+                    setTimeout(() => {
+                        const wsInput = document.getElementById('inputWsUrl');
+                        if (wsInput && !ws) connectWebSocket();
+                    }, 900);
+                }
+            }
+        });
+
         function toggleCampfireDisplay(show) {
             const section = document.getElementById('campfireSection');
             document.getElementById('fireCanvas').style.opacity = show ? '1' : '0';
